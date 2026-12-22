@@ -34,6 +34,14 @@ final class ReplacerTest extends TestCase {
 		$this->assertSame( 'a:1:{i:0;d:0.1;}', $this->replacer()->value( 'a:1:{i:0;d:0.1;}' ) );
 	}
 
+	public function test_serialized_values_keep_surrounding_whitespace_and_updated_lengths(): void {
+		$value    = " \t" . serialize( array( self::OLD ) ) . "\r\n";
+		$expected = " \t" . serialize( array( self::NEW ) ) . "\r\n";
+
+		$this->assertSame( $expected, $this->replacer()->value( $value ) );
+		$this->assertSame( serialize( $expected ), $this->replacer()->value( serialize( $value ) ) );
+	}
+
 	public function test_serialized_lengths_are_recalculated(): void {
 		$value = serialize(
 			array(
