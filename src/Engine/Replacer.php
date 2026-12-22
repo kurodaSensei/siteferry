@@ -101,12 +101,18 @@ final class Replacer {
 		if ( $depth > self::MAX_DEPTH ) {
 			return $value;
 		}
-		if ( self::looks_serialized( $value ) ) {
+		// WordPress trims the value before checking for serialized data.
+		$trimmed = trim( $value );
+		if ( self::looks_serialized( $trimmed ) ) {
 			try {
 				$pos = 0;
-				$out = $this->walk( $value, $pos, $depth, true );
-				if ( strlen( $value ) === $pos ) {
-					return $out;
+				$out = $this->walk( $trimmed, $pos, $depth, true );
+				if ( strlen( $trimmed ) === $pos ) {
+					if ( $trimmed === $value ) {
+						return $out;
+					}
+					$start = strlen( $value ) - strlen( ltrim( $value ) );
+					return substr_replace( $value, $out, $start, $pos );
 				}
 			} catch ( \UnexpectedValueException ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch
 				// Invalid serialized data (e.g. lengths already broken): treated as text.
